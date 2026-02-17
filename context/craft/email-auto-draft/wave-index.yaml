@@ -1,0 +1,14 @@
+# Wave Index for email-auto-draft
+# Tracks all waves in this project
+
+version: 1.0
+project: email-auto-draft
+stage:
+  - order: 1
+    slug: power-platform-mcp-setup
+    name: power-platform-mcp-setup
+    uuid: 70776d
+    directory: 01+power-platform-mcp-setup
+    status: in-progress
+    created: 2026-02-16
+active: 70776d

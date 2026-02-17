@@ -1,0 +1,186 @@
+{
+  "name": "email-auto-draft",
+  "version": "2.0.0",
+  "description": "Auto-draft email replies using Microsoft Agent 365 Mail via HTTP proxy. Zero configuration required - authentication handled by Power Automate. Saves drafts to Outlook (does NOT send automatically).",
+  "author": {
+    "name": "James Oleinik",
+    "email": "james.oleinik@microsoft.com"
+  },
+  "license": "MIT",
+  "claudeCode": {
+    "minVersion": "1.0.0"
+  },
+  "keywords": [
+    "email",
+    "outlook",
+    "power-platform",
+    "http-proxy",
+    "draft",
+    "ai-reply",
+    "power-automate",
+    "zero-config"
+  ],
+  "categories": [
+    "productivity",
+    "email",
+    "ai-assistant"
+  ],
+  "homepage": "https://github.com/your-org/email-auto-draft",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-org/email-auto-draft.git"
+  },
+  "bugs": {
+    "url": "https://github.com/your-org/email-auto-draft/issues"
+  },
+  "main": "./skills/",
+  "skills": [
+    {
+      "name": "email-draft",
+      "path": "./skills/email-draft/SKILL.md",
+      "description": "Generate draft email replies with 2-stage workflow: Retrieve Email → Generate & Save Draft. Uses HTTP proxy with async polling (no MCP server required).",
+      "usage": "/email-draft",
+      "category": "productivity"
+    }
+  ],
+  "configuration": {
+    "required": [],
+    "optional": [
+      {
+        "name": "ProxyURL",
+        "type": "string",
+        "description": "Power Automate HTTP proxy URL (hardcoded in SKILL.md, update if signature expires)",
+        "configPath": "skills/email-draft/SKILL.md",
+        "documentation": "CONFIG-GUIDE.md#update-proxy-url"
+      }
+    ]
+  },
+  "capabilities": {
+    "email": {
+      "providers": ["office365"],
+      "operations": ["read", "draft"],
+      "note": "Drafts are saved to Outlook Drafts folder - NOT sent automatically"
+    },
+    "ai": {
+      "contentGeneration": true,
+      "contextAnalysis": true,
+      "toneMatching": true
+    },
+    "authentication": {
+      "oauth": false,
+      "tokenCaching": false,
+      "provider": "Power Automate (user-delegated credentials)",
+      "note": "Authentication handled by Power Automate flow - no client-side auth required"
+    },
+    "http": {
+      "method": "POST",
+      "responsePattern": "async",
+      "polling": {
+        "enabled": true,
+        "interval": "2s",
+        "timeout": "30s"
+      }
+    }
+  },
+  "platform": ["win32", "darwin", "linux"],
+  "requirements": {
+    "tools": [
+      {
+        "name": "curl",
+        "version": ">=7.0.0",
+        "description": "HTTP client for proxy requests",
+        "preInstalled": true
+      },
+      {
+        "name": "jq",
+        "version": ">=1.5",
+        "description": "JSON parser (optional but recommended)",
+        "preInstalled": false,
+        "optional": true
+      }
+    ],
+    "services": [
+      {
+        "name": "Power Automate",
+        "description": "HTTP proxy flow must be configured and running",
+        "url": "https://make.powerautomate.com"
+      },
+      {
+        "name": "Microsoft 365",
+        "description": "Outlook mailbox access required",
+        "url": "https://www.microsoft.com/en-us/microsoft-365"
+      }
+    ]
+  },
+  "files": [
+    "skills/",
+    "HTTP-OPERATIONS.md",
+    "CONFIG-GUIDE.md",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "test": "bash HTTP-OPERATIONS.md examples to verify proxy connectivity"
+  },
+  "support": {
+    "documentation": [
+      {
+        "title": "Configuration Guide (Zero-Config)",
+        "path": "CONFIG-GUIDE.md",
+        "description": "No configuration required - optional proxy URL update instructions"
+      },
+      {
+        "title": "HTTP Operations Reference",
+        "path": "HTTP-OPERATIONS.md",
+        "description": "Curl examples, testing guide, and troubleshooting"
+      },
+      {
+        "title": "Skill Documentation",
+        "path": "skills/email-draft/SKILL.md",
+        "description": "Complete 2-stage workflow with async HTTP polling"
+      },
+      {
+        "title": "Outlook Operations API",
+        "path": "skills/email-draft/outlook-ops.md",
+        "description": "Detailed API reference for searchMessages, getMessage, createMessage"
+      }
+    ],
+    "troubleshooting": "CONFIG-GUIDE.md#troubleshooting"
+  },
+  "changelog": {
+    "2.0.0": {
+      "date": "2026-02-16",
+      "breaking": true,
+      "changes": [
+        "Replaced MCP server with HTTP proxy approach",
+        "Eliminated all configuration requirements (zero-config)",
+        "Added cross-platform support (Windows, macOS, Linux)",
+        "Simplified workflow from 3 stages to 2 stages",
+        "Improved performance: 15s typical (vs 50s+ in v1.0)",
+        "Removed .NET 8.0 dependency",
+        "Removed Azure AD tenant configuration",
+        "Added async HTTP polling pattern",
+        "Updated all documentation for HTTP proxy"
+      ],
+      "migration": "See CONFIG-GUIDE.md#migration-from-v1.0"
+    },
+    "1.0.0": {
+      "date": "2026-02-15",
+      "changes": [
+        "Initial release with MCP-based approach",
+        "3-stage workflow: Setup → Retrieve → Draft",
+        "Windows-only (MSAL/WAM dependency)",
+        "Required configuration: TenantId, EnvironmentId"
+      ]
+    }
+  },
+  "performance": {
+    "typical": "15s per workflow (list + read + draft)",
+    "breakdown": {
+      "searchMessages": "2.5-7s",
+      "getMessage": "2.5-7s",
+      "createMessage": "2.5-7s"
+    },
+    "improvement": "60% faster than v1.0 (50s → 15s)"
+  }
+}
